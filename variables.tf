@@ -44,6 +44,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.confidential_ledgers : (
+        (length(v.name) >= 1 && length(v.name) <= 32) && (!can(regex("^-", v.name))) && (!can(regex("-$", v.name))) && (can(regex("^[^\\-][A-Za-z0-9\\-]{1,33}[^\\-]$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 1 and 32 characters; may not start with a dash; may not end with a dash; may only contain alphanumeric characters and dash"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.confidential_ledgers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -68,6 +76,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.confidential_ledgers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.confidential_ledgers : (
+        contains(["Private", "Public"], v.ledger_type)
+      )
+    ])
+    error_message = "must be one of: Private, Public"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.confidential_ledgers : (
+        alltrue([for item in v.azuread_based_service_principal : (contains(["Administrator", "Contributor", "Reader"], item.ledger_role_name))])
+      )
+    ])
+    error_message = "must be one of: Administrator, Contributor, Reader"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.confidential_ledgers : (
         alltrue([for item in v.azuread_based_service_principal : (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", item.principal_id)))])
       )
     ])
@@ -80,6 +112,14 @@ EOT
       )
     ])
     error_message = "must be a valid UUID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.confidential_ledgers : (
+        v.certificate_based_security_principal == null || alltrue([for item in v.certificate_based_security_principal : (contains(["Administrator", "Contributor", "Reader"], item.ledger_role_name))])
+      )
+    ])
+    error_message = "must be one of: Administrator, Contributor, Reader"
   }
   validation {
     condition = alltrue([
@@ -97,6 +137,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
