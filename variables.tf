@@ -15,6 +15,11 @@ Optional:
     - certificate_based_security_principal (block):
         - ledger_role_name (required)
         - pem_public_key (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -32,6 +37,12 @@ EOT
       ledger_role_name = string
       pem_public_key   = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

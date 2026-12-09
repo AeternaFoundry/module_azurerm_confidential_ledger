@@ -23,5 +23,15 @@ resource "azurerm_confidential_ledger" "confidential_ledgers" {
       pem_public_key   = certificate_based_security_principal.value.pem_public_key
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
