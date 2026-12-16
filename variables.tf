@@ -95,10 +95,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.confidential_ledgers : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.confidential_ledgers : (
         contains(["Private", "Public"], v.ledger_type)
       )
     ])
-    error_message = "must be one of: Private, Public"
+    error_message = "must be one of: \"Private\", \"Public\""
   }
   validation {
     condition = alltrue([
@@ -106,7 +114,7 @@ EOT
         alltrue([for item in v.azuread_based_service_principal : (contains(["Administrator", "Contributor", "Reader"], item.ledger_role_name))])
       )
     ])
-    error_message = "must be one of: Administrator, Contributor, Reader"
+    error_message = "must be one of: \"Administrator\", \"Contributor\", \"Reader\""
   }
   validation {
     condition = alltrue([
@@ -130,7 +138,7 @@ EOT
         v.certificate_based_security_principal == null || alltrue([for item in v.certificate_based_security_principal : (contains(["Administrator", "Contributor", "Reader"], item.ledger_role_name))])
       )
     ])
-    error_message = "must be one of: Administrator, Contributor, Reader"
+    error_message = "must be one of: \"Administrator\", \"Contributor\", \"Reader\""
   }
   validation {
     condition = alltrue([
@@ -148,6 +156,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
